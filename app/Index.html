@@ -191,7 +191,7 @@ function parseSMSWith(raw,ctx){
   var chunks=String(raw||'').replace(/\r/g,'').split(/(?=\[Web발신\])|\n\s*\n/).map(function(s){return s.replace(/\[Web발신\]/g,'').trim()}).filter(Boolean);
   var ty0=+ctx.today.slice(0,4),tm0=+ctx.today.slice(5,7),out=[];
   chunks.forEach(function(c){
-    var flat=c.replace(/\n+/g,' ');var am=flat.match(/(?:입금|출금|승인|결제|이체|지급|사용)?\s*([\d,]{2,})\s*원/);if(!am)return;
+    var flat=c.replace(/\n+/g,' ');var am=flat.match(/(?:입금|출금|승인|결제|이체|지급|사용)?\s*([\d,]{2,})\s*원/)||flat.match(/(?:입금|출금|승인|결제|이체|지급|사용)\s*(\d{1,3}(?:,\d{3})+|\d{3,})(?![\d*\-])/);if(!am)return;
     var amount=+am[1].replace(/,/g,'');if(!amount)return;
     var type='out';if(/입금|급여|이자/.test(flat)&&!/출금/.test(flat.slice(0,flat.indexOf('입금')+1)))type='in';if(/취소/.test(flat))type='in';
     var dm=flat.match(/(\d{1,2})[\/.\-월]\s?(\d{1,2})일?\s/)||flat.match(/(\d{1,2})[\/.\-](\d{1,2})/);var date=ctx.today;
@@ -200,8 +200,8 @@ function parseSMSWith(raw,ctx){
     var ti=lines.findIndex(function(l){return /\d{1,2}:\d{2}/.test(l)});
     if(ti>=0){var after=lines[ti].replace(/.*\d{1,2}:\d{2}\s*/,'').replace(/(누적|잔액).*/,'').trim();name=after||(lines[ti+1]&&!/누적|잔액|원$/.test(lines[ti+1])?lines[ti+1]:'')}
     if(!name){var n2=flat.match(/(?:입금|출금)\s*[\d,]+원\s*([^\s]+)/)||flat.match(/[\d,]+원\s*(?:일시불|\d+개월)?\s*([^\d\s][^\s]*)/);name=n2?n2[1]:''}
-    var clean=function(v){return v.replace(/(누적|잔액)[\s\S]*/,'').replace(/[\d*]+-[\d*\-]+/g,'').replace(/[\d,]+\s*원/g,'').replace(/입금|출금|이체|승인|일시불|체크|\d+개월/g,'').replace(/\s+/g,' ').replace(/^[\s\-:]+/,'').trim()};
-    name=clean(name);if(!name){var tail=flat.match(/잔액\s*[\d,]+\s*원?\s*(.+)$/);if(tail)name=clean(tail[1])}name=name.slice(0,30);
+    var clean=function(v){return v.replace(/(누적|잔액)[\s\S]*/,'').replace(/[\d*]+-[\d*\-]+/g,'').replace(/[\d,]+\s*원/g,'').replace(/(^|\s)[\d,]{2,}(?=\s|$)/g,' ').replace(/입금|출금|이체|승인|일시불|체크|\d+개월/g,'').replace(/\s+/g,' ').replace(/^[\s\-:]+/,'').trim()};
+    name=clean(name);if(!name){var tail=flat.match(/잔액\s*[\d,]+(?:\s*원)?\s*(.*)$/);if(tail)name=clean(tail[1])}name=name.slice(0,30);
     var im=flat.match(/(\d{1,2})개월/);var kind=type==='in'?'':(im&&+im[1]>1?'할부':'변동');
     var cancel=/취소/.test(flat);var cats=ctx.cats||{};
     out.push({date:date,type:type,amount:amount,name:name||(type==='in'?'입금':'지출'),cat:cancel?'환불':guessCatWith(cats[type],name+' '+flat,type),sub:'',kind:kind,asset:matchAssetWith(ctx.assets,flat),inst:kind==='할부'?'1/'+im[1]:'',memo:cancel?'승인취소':'',src:c.slice(0,300)});
