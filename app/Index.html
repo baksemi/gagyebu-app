@@ -522,7 +522,7 @@ function assetForm(a={}){
   });
 }
 function recList(){
-  const M=matchRec(S.ym),m=+S.ym.slice(5);const act=M.recs,inactive=S.rec.filter(r=>!act.includes(r));
+  const M=matchRec(S.ym),m=+S.ym.slice(5);const recOrd=(a,b)=>(+a.day||1)-(+b.day||1)||String(a.name||'').localeCompare(String(b.name||''),'ko');const act=[...M.recs].sort(recOrd),inactive=S.rec.filter(r=>!M.recs.includes(r)).sort(recOrd);
   const totP=act.reduce((s,r)=>s+(r.type==='in'?0:+r.amount),0),totA=act.reduce((s,r)=>s+(r.type!=='in'&&M.byRec[r.id]?+M.byRec[r.id].amount:0),0);
   const line=r=>{const t=M.byRec[r.id];const day=Math.min(r.day||1,daysIn(S.ym));const late=!t&&S.ym+'-'+pad(day)<TODAY();const diff=t?t.amount-r.amount:0;
     const st=t?`<span class="pos">✓ ${+t.date.slice(5,7)}/${+t.date.slice(8)} ${won(t.amount)}</span>${diff?`<small style="color:var(--out)">예정보다 ${diff>0?'+':'-'}${won(Math.abs(diff))}</small>`:''}${+t.date.slice(8)!==day?`<small>예정일 ${day}일 → 실제 ${+t.date.slice(8)}일</small>`:''}`:late?`<span style="color:var(--out)">미확인 (${day}일 예정)</span>`:`<span class="note">${day}일 예정</span>`;
