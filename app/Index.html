@@ -92,9 +92,10 @@ nav.bar button[aria-current=page] svg{fill:var(--pri2);stroke:var(--pri)}
 .btn.s{background:var(--soft);color:var(--ink)}.btn.d{background:none;color:var(--out)}
 .banner{background:var(--pri2);color:var(--pri);border-radius:12px;padding:10px 14px;font-size:13.3px}
 .empty{color:var(--sub);text-align:center;padding:26px 0;font-size:14.7px}
-dialog{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 30px);background:var(--card);color:var(--ink)}
+dialog{border:0;border-radius:20px;padding:0;overflow:hidden;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 30px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0008}
-.dlg{padding:20px;display:grid;gap:12px}
+.dlg{padding:20px;display:grid;gap:12px;max-height:calc(100dvh - 30px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#c9c6d6 transparent}
+.dlg::-webkit-scrollbar{width:6px}.dlg::-webkit-scrollbar-track{background:transparent;margin:18px 0}.dlg::-webkit-scrollbar-thumb{background:#c9c6d6;border-radius:6px}
 .dlg h3{margin:0;font-size:16px;font-weight:800}
 .f{display:grid;gap:4px;font-size:13.3px;color:var(--sub)}
 .f input,.f select,.f textarea{color:var(--ink);border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;font-size:14.7px;min-height:44px;width:100%}
@@ -103,7 +104,7 @@ dialog::backdrop{background:#0008}
 .seg button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:700;color:var(--sub)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
 .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.pv{display:grid;gap:8px;max-height:46vh;overflow:auto}
+.pv{display:grid;gap:8px;max-height:46vh;overflow:auto;border-radius:12px;scrollbar-width:thin;scrollbar-color:#c9c6d6 transparent}
 .pvr{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:10px}
 .pvr input[type=checkbox]{width:20px;height:20px}
 .pvr small{color:var(--sub);display:block;font-size:12px}
