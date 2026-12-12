@@ -189,7 +189,7 @@ var DEF_CATS=(function(){var d={out:[['식비','식재료,외식,배달'],['카�
   var o={};for(var t in d)o[t]=d[t].map(function(x){return {name:x[0],subs:x[1]?x[1].split(','):[],kw:''}});return o})();
 function pad2(n){return String(n).padStart(2,'0')}
 function isCardPayText(t){t=String(t||'');if(/카드대금|카드\s?결제대금|카드결제|결제대금/.test(t))return true;return /(신한|삼성|현대|국민|KB|롯데|하나|우리|BC|비씨|농협|NH|씨티|카카오)\s?카드/i.test(t)&&/출금|자동이체|CMS|이체/.test(t)&&!/승인|일시불|할부|\d+\s?개월/.test(t)}
-function guessCatWith(list,name,type){var t=type==='in'?'in':'out',L=list&&list.length?list:DEF_CATS[t],nmz=name||'';if(t==='out'&&isCardPayText(nmz))return '카드대금';
+function guessCatWith(list,name,type){var t=type==='in'?'in':'out',L=list&&list.length?list:DEF_CATS[t],nmz=name||'';if(/계좌간\s?이체|본인\s?계좌|내\s?계좌|본인이체/.test(nmz))return '계좌간이체';if(t==='out'&&isCardPayText(nmz))return '카드대금';
   for(var i=0;i<L.length;i++){var c=L[i];if(c.kw&&String(c.kw).split(',').some(function(k){k=k.trim();return k&&nmz.indexOf(k)>=0}))return c.name}
   var ns=L.map(function(c){return c.name});for(var j=0;j<KW.length;j++){if(KW[j][1].test(nmz)&&ns.indexOf(KW[j][0])>=0)return KW[j][0]}
   var def=t==='in'?'기타수입':'기타';return ns.indexOf(def)>=0?def:(ns[ns.length-1]||def)}
@@ -231,8 +231,10 @@ const daysIn=ym=>{const [y,m]=ym.split('-').map(Number);return new Date(y,m,0).g
 const WD='일월화수목금토';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const catList=t=>(S.cats&&Array.isArray(S.cats[t])&&S.cats[t].length?S.cats[t]:DEF_CATS[t]);
-const catNames=t=>{const n=catList(t==='in'?'in':'out').map(c=>c.name);if(t!=='in'&&!n.includes('카드대금'))n.push('카드대금');return n};
+const catNames=t=>{const n=catList(t==='in'?'in':'out').map(c=>c.name);if(t!=='in'&&!n.includes('카드대금'))n.push('카드대금');if(!n.includes('계좌간이체'))n.push('계좌간이체');return n};
 const isCP=x=>x.type!=='in'&&x.cat==='카드대금';
+const isXfer=x=>x.cat==='계좌간이체';
+const famTx=ym=>monthTx(ym).filter(x=>!isXfer(x));
 const subsOf=(t,n)=>((catList(t==='in'?'in':'out').find(c=>c.name===n)||{}).subs||[]);
 const guessCat=(name,type)=>guessCatWith(catList(type==='in'?'in':'out'),name,type);
 
@@ -307,7 +309,7 @@ const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function monthBtn(){const [y,m]=S.ym.split('-');return `<button class="month" data-a="pickm">${y!==TODAY().slice(0,4)?y+'년 ':''}${+m}월 ${chev}</button>`}
 function syncLabel(){if(S.local)return '이 기기에만 임시 저장';if(!S.sync)return '연결 중';const s=Math.round((Date.now()-S.sync)/60000);return s<1?'방금 동기화':s<60?s+'분 전':Math.floor(s/60)+'시간 전'}
 function stats(ym){
-  const t=monthTx(ym),M=matchRec(ym);let inc=0,out=0;const k={정기:0,변동:0,할부:0},cat={};
+  const t=famTx(ym),M=matchRec(ym);let inc=0,out=0;const k={정기:0,변동:0,할부:0},cat={};
   for(const x of t){if(x.type==='in')inc+=+x.amount;else if(!isCP(x)){out+=+x.amount;const kd=kindOf(x,M);k[kd]=(k[kd]||0)+ +x.amount;cat[x.cat||'기타']=(cat[x.cat||'기타']||0)+ +x.amount}}
   return {t,inc,out,k,cat,M};
 }
@@ -352,7 +354,7 @@ function analysis(st){
   `<section class="card"><h2>유형별 지출</h2>${donut}</section>`,
   `<section class="card daily"><h2>일별 변동지출 현황</h2><p style="margin:0;font-size:16px;font-weight:700">${+m}월에는 <span style="color:var(--pri)">${won(a)}</span> 썼어요</p><p class="note" style="margin:2px 0 8px">${+prev.slice(5)}월 이맘때보다 ${won(Math.abs(diff))} ${diff>=0?'더':'덜'} 썼어요</p><div class="fig" id="line"></div><p class="note" style="margin:6px 0 0"><span style="color:var(--pri)">━</span> ${+m}월 &nbsp; <span style="color:var(--sub)">━</span> ${+prev.slice(5)}월 (누적, 변동지출)</p></section>`];
 }
-function cum(ym){const n=daysIn(ym),d=new Array(n).fill(0),M=matchRec(ym);for(const t of monthTx(ym))if(t.type!=='in'&&!isCP(t)&&kindOf(t,M)==='변동')d[+t.date.slice(8)-1]+= +t.amount;for(let i=1;i<n;i++)d[i]+=d[i-1];return d}
+function cum(ym){const n=daysIn(ym),d=new Array(n).fill(0),M=matchRec(ym);for(const t of famTx(ym))if(t.type!=='in'&&!isCP(t)&&kindOf(t,M)==='변동')d[+t.date.slice(8)-1]+= +t.amount;for(let i=1;i<n;i++)d[i]+=d[i-1];return d}
 function drawLine(){
   const box=$('#line');if(!box)return;let s=box.querySelector('svg');if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');box.appendChild(s)}
   const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const cur=cum(S.ym),pv=cum(addM(S.ym,-1));const isCur=S.ym===ymOf(TODAY());const lim=isCur?+TODAY().slice(8):cur.length;
@@ -364,13 +366,13 @@ function drawLine(){
   if(!drawLine.ro){drawLine.ro=new ResizeObserver(()=>drawLine.fn&&drawLine.fn())}drawLine.fn=draw;drawLine.ro.disconnect();drawLine.ro.observe(s);draw();
 }
 function filtered(scope){
-  let t=monthTx(S.ym);if(scope==='me')t=t.filter(x=>x.by===S.me);if(S.ft!=='all')t=t.filter(x=>x.type===S.ft);
+  let t=monthTx(S.ym);if(scope==='me')t=t.filter(x=>x.by===S.me);else t=t.filter(x=>!isXfer(x));if(S.ft!=='all')t=t.filter(x=>x.type===S.ft);
   if(S.q){const q=S.q.toLowerCase();t=t.filter(x=>[x.name,x.cat,x.sub,x.memo,assetName(x.asset)].join(' ').toLowerCase().includes(q))}
   return t.sort(txOrder);
 }
 const txOrder=(a,b)=>b.date.localeCompare(a.date)||(a.time||'99:99').localeCompare(b.time||'99:99')||(a.at||0)-(b.at||0);
 function txRow(x){const M=matchRec(ymOf(x.date)),kd=kindOf(x,M),rr=M.byTx[x.id];const sub=[assetName(x.asset)||'현금',x.inst?x.inst+'회차':'',kd&&kd!=='변동'?kd+(rr?'('+rr.name+')':''):'',Object.keys(S.members).length>1?nm(x.by):''].filter(Boolean).join(' · ');
-  return `<button class="tx" data-tx="${esc(x.id)}">${catIcon(x.cat,x.type)}<span class="m"><b>${esc(x.name||x.cat)}${isCP(x)?' <span class="chip g" style="white-space:nowrap">합계 제외</span>':''}</b><small>${x.time?esc(x.time)+' · ':''}${esc(x.cat)}${x.sub?'›'+esc(x.sub):''}${sub?' · '+esc(sub):''}</small>${x.memo&&x.memo!=='자동 기록'?`<small class="memo">메모 · ${esc(x.memo)}</small>`:''}</span><span class="amt ${x.type==='in'?'pos':'neg'}">${sgn(x.amount,x.type)}</span></button>`}
+  return `<button class="tx" data-tx="${esc(x.id)}">${catIcon(x.cat,x.type)}<span class="m"><b>${esc(x.name||x.cat)}${isCP(x)?' <span class="chip g" style="white-space:nowrap">합계 제외</span>':isXfer(x)?' <span class="chip g" style="white-space:nowrap">공동 제외</span>':''}</b><small>${x.time?esc(x.time)+' · ':''}${esc(x.cat)}${x.sub?'›'+esc(x.sub):''}${sub?' · '+esc(sub):''}</small>${x.memo&&x.memo!=='자동 기록'?`<small class="memo">메모 · ${esc(x.memo)}</small>`:''}</span><span class="amt ${x.type==='in'?'pos':'neg'}">${sgn(x.amount,x.type)}</span></button>`}
 function dayGroups(list){const g={};for(const x of list)(g[x.date]=g[x.date]||[]).push(x);const keys=Object.keys(g).sort().reverse();for(const k of keys)g[k].sort(txOrder);
   return keys.map(d=>{const a=g[d],i=a.filter(x=>x.type==='in').reduce((s,x)=>s+ +x.amount,0),o=a.filter(x=>x.type!=='in'&&!isCP(x)).reduce((s,x)=>s+ +x.amount,0);const dt=new Date(d+'T12:00');
   return `<div class="day"><div class="dayh">${+d.slice(8)}일 (${WD[dt.getDay()]}) ${d===TODAY()?'<span class="chip">오늘</span>':''}<span class="r">${i?'<span class="pos">+'+won(i)+'</span>':''}${i&&o?' &nbsp;| ':''}${o?'-'+won(o):''}</span></div>${a.map(txRow).join('')}</div>`}).join('')}
@@ -424,14 +426,14 @@ function assets(){
 }
 const famMembers=()=>Object.keys(S.members).sort((a,b)=>(S.members[a].joined||'').localeCompare(S.members[b].joined||''));
 function familyCard(){
-  const mems=famMembers(),t=monthTx(S.ym),inc=t.filter(x=>x.type==='in'),out=t.filter(x=>x.type!=='in'&&!isCP(x)),tot=out.reduce((s,x)=>s+ +x.amount,0);
+  const mems=famMembers(),t=famTx(S.ym),inc=t.filter(x=>x.type==='in'),out=t.filter(x=>x.type!=='in'&&!isCP(x)),tot=out.reduce((s,x)=>s+ +x.amount,0);
   return `<section class="card"><h2>공동가계부<button class="more" data-a="go-family">전체 보기 ›</button></h2>
   <div class="row"><b>수입</b><span class="chip">${inc.length}건</span><span class="r">${won(inc.reduce((s,x)=>s+ +x.amount,0))}</span></div>
   <div class="row"><b>지출</b><span class="chip">${out.length}건</span><span class="r">${won(tot)}</span></div>
   ${mems.map(i=>{const o=out.filter(x=>x.by===i).reduce((s,x)=>s+ +x.amount,0);return `<div class="row">${av(i,'sm')}<span>${esc(nm(i))}</span><span class="r">${won(o)}</span></div><div class="meter" style="margin:-2px 0 6px"><i style="width:${(tot?o/tot*100:0).toFixed(1)}%;background:${color(i)}"></i></div>`}).join('')}</section>`;
 }
 function family(){
-  const mems=famMembers(),t=monthTx(S.ym);const [i,o]=sums(t);
+  const mems=famMembers(),t=famTx(S.ym);const [i,o]=sums(t);
   const first=mems.map(m=>S.members[m].joined).filter(Boolean).sort()[0];const days=first?Math.floor((new Date(TODAY()+'T12:00')-new Date(first+'T12:00'))/864e5)+1:1;
   return `<div class="top">${monthBtn()}<button class="pill" data-a="invite">가족 초대</button><button class="ghost" data-a="refresh">${esc(syncLabel())} ↻</button></div>
   <div class="famhead"><div><div class="members">${mems.length?mems.map(m=>`<div class="mem">${av(m)}<span class="badge" style="background:${color(m)}">${t.filter(x=>x.by===m).length}</span>${esc(nm(m))}${m===S.me?' (나)':''}</div>`).join(''):'<p class="note">아직 참여한 가족이 없어요</p>'}</div>
@@ -571,7 +573,7 @@ function pickMonth(e){const fromRec=D.open&&!!document.getElementById('r-m');
 }
 function shareCal(){
   let who='all';const mems=Object.keys(S.members);
-  const draw=b=>{const list=monthTx(S.ym).filter(x=>x.shared!==false&&(who==='all'||x.by===who));const i=list.filter(x=>x.type==='in').reduce((s,x)=>s+ +x.amount,0),o=list.filter(x=>x.type!=='in'&&!isCP(x)).reduce((s,x)=>s+ +x.amount,0);
+  const draw=b=>{const list=famTx(S.ym).filter(x=>x.shared!==false&&(who==='all'||x.by===who));const i=list.filter(x=>x.type==='in').reduce((s,x)=>s+ +x.amount,0),o=list.filter(x=>x.type!=='in'&&!isCP(x)).reduce((s,x)=>s+ +x.amount,0);
     b.querySelector('#scb').innerHTML=`<div class="tabs">${[['all','#공동'],...mems.map(m=>[m,'#'+nm(m)])].map(t=>`<button aria-selected="${who===t[0]}" data-w="${esc(t[0])}">${esc(t[1])}</button>`).join('')}</div><div class="sum" style="margin:12px 0"><div class="row"><span class="l">총 수입</span><span class="r">${won(i)}</span></div><div class="row"><span class="l">총 지출</span><span class="r">${won(o)}</span></div></div>${calendar(list,'scday')}<div id="scd">${S.selDay&&S.selDay.startsWith(S.ym)?dayGroups(list.filter(x=>x.date===S.selDay))||'<p class="empty">이 날 내역이 없어요</p>':''}</div>`};
   open(`<div class="row"><h3 style="flex:1">공유 캘린더 · ${S.ym.replace('-','년 ')}월</h3><button class="btn s" data-x>닫기</button></div><p class="note" style="margin:0">기간 ${+S.ym.slice(5)}.1 ~ ${+S.ym.slice(5)}.${daysIn(S.ym)}</p><div id="scb"></div>`,b=>{draw(b);
     b.querySelector('#scb').addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w){who=w.dataset.w;draw(b)}const d=e.target.closest('[data-a=scday]');if(d){S.selDay=d.dataset.d;draw(b)}})});
