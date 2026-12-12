@@ -140,7 +140,13 @@ dialog::backdrop{background:#0008}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .datein{position:relative;display:block}
 .datein .dshow,.datein #t-dshow{display:flex;align-items:center;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;font-size:14.7px;color:var(--ink);min-height:44px}
-.datein input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0;border:0}
+button.dshow{text-align:left;cursor:pointer;font:inherit}
+.pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:280px;max-width:80vw;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:10px;color:var(--ink)}
+.pop .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.pop .ph button{border:0;background:none;font-size:20px;width:36px;height:36px;border-radius:8px;cursor:pointer;color:var(--ink)}
+.pop .pg{display:grid;gap:2px}.pop .pg.d{grid-template-columns:repeat(7,1fr)}.pop .pg.m{grid-template-columns:repeat(3,1fr);gap:6px}
+.pop .pg i{font-style:normal;text-align:center;font-size:12px;color:var(--sub);padding:4px 0}
+.pop .pg button{border:0;background:none;min-height:34px;border-radius:8px;cursor:pointer;color:var(--ink);font:inherit}.pop .pg button:hover{background:var(--pri2)}
+.pop .pg button.td{color:var(--pri);font-weight:700}.pop .pg button.on{background:var(--pri);color:#fff}
 .chk{display:flex;align-items:center;gap:10px;padding:12px 2px;font-size:14.7px;border-bottom:1px solid var(--line)}
 .chk input{width:20px;height:20px;accent-color:var(--pri)}
 .two .sp{display:none}@media(min-width:900px){.two .sp{display:block}}
@@ -178,10 +184,11 @@ dialog::backdrop{background:#0008}
 <script>
 /* ===== 공용 함수 (앱 화면과 서버가 함께 씀) ===== */
 var KW=[['카페·간식',/스타벅스|커피|카페|투썸|이디야|메가커피|빽다방|베이커리|파리바게뜨|뚜레쥬르|배스킨|던킨|할리스|폴바셋|디저트/],['마트·편의점',/이마트|홈플러스|롯데마트|코스트코|마트|GS25|CU|세븐일레븐|편의점|쿠팡프레시|컬리|노브랜드|하나로/i],['식비',/식당|김밥|치킨|피자|배달의민족|배민|요기요|쿠팡이츠|버거|맥도날드|롯데리아|국밥|분식|고기|초밥|반찬|푸드/],['교통·차량',/택시|카카오T|버스|지하철|코레일|SRT|주유|오일|GS칼텍스|SK에너지|S-OIL|주차|하이패스|티머니/i],['주거·통신',/관리비|전기|가스|수도|SKT|KT|LG유플러스|통신|인터넷|월세/i],['의료·건강',/병원|약국|의원|치과|한의원|헬스|필라테스/],['교육',/학원|교육|도서|서점|교보|예스24|알라딘|클래스/],['문화·여가',/CGV|롯데시네마|메가박스|넷플릭스|유튜브|티빙|웨이브|멜론|여행|호텔|숙박|야놀자|여기어때|게임/i],['쇼핑·뷰티',/쿠팡|11번가|G마켓|옥션|네이버페이|무신사|올리브영|다이소|백화점|아울렛|지그재그/i],['보험·세금',/보험|국세|지방세|세금|국민연금|건강보험/],['급여',/급여|월급|상여/],['이자·배당',/이자|배당/]];
-var DEF_CATS=(function(){var d={out:[['식비','식재료,외식,배달'],['카페·간식','커피,디저트'],['마트·편의점','마트,편의점'],['교통·차량','대중교통,택시,주유,주차·통행료'],['주거·통신','관리비,전기·가스·수도,통신비'],['생활용품',''],['의료·건강','병원,약국,운동'],['교육','학원,도서'],['문화·여가','영화·공연,구독,여행'],['쇼핑·뷰티','의류,뷰티,온라인쇼핑'],['경조사·선물',''],['보험·세금','보험,세금'],['이체',''],['기타','']],'in':[['급여','월급,상여'],['부수입',''],['용돈',''],['이자·배당',''],['환불',''],['기타수입','']]};
+var DEF_CATS=(function(){var d={out:[['식비','식재료,외식,배달'],['카페·간식','커피,디저트'],['마트·편의점','마트,편의점'],['교통·차량','대중교통,택시,주유,주차·통행료'],['주거·통신','관리비,전기·가스·수도,통신비'],['생활용품',''],['의료·건강','병원,약국,운동'],['교육','학원,도서'],['문화·여가','영화·공연,구독,여행'],['쇼핑·뷰티','의류,뷰티,온라인쇼핑'],['경조사·선물',''],['보험·세금','보험,세금'],['이체',''],['카드대금',''],['기타','']],'in':[['급여','월급,상여'],['부수입',''],['용돈',''],['이자·배당',''],['환불',''],['기타수입','']]};
   var o={};for(var t in d)o[t]=d[t].map(function(x){return {name:x[0],subs:x[1]?x[1].split(','):[],kw:''}});return o})();
 function pad2(n){return String(n).padStart(2,'0')}
-function guessCatWith(list,name,type){var t=type==='in'?'in':'out',L=list&&list.length?list:DEF_CATS[t],nmz=name||'';
+function isCardPayText(t){t=String(t||'');if(/카드대금|카드\s?결제대금|카드결제|결제대금/.test(t))return true;return /(신한|삼성|현대|국민|KB|롯데|하나|우리|BC|비씨|농협|NH|씨티|카카오)\s?카드/i.test(t)&&/출금|자동이체|CMS|이체/.test(t)&&!/승인|일시불|할부|\d+\s?개월/.test(t)}
+function guessCatWith(list,name,type){var t=type==='in'?'in':'out',L=list&&list.length?list:DEF_CATS[t],nmz=name||'';if(t==='out'&&isCardPayText(nmz))return '카드대금';
   for(var i=0;i<L.length;i++){var c=L[i];if(c.kw&&String(c.kw).split(',').some(function(k){k=k.trim();return k&&nmz.indexOf(k)>=0}))return c.name}
   var ns=L.map(function(c){return c.name});for(var j=0;j<KW.length;j++){if(KW[j][1].test(nmz)&&ns.indexOf(KW[j][0])>=0)return KW[j][0]}
   var def=t==='in'?'기타수입':'기타';return ns.indexOf(def)>=0?def:(ns[ns.length-1]||def)}
@@ -200,7 +207,7 @@ function parseSMSWith(raw,ctx){
     var ti=lines.findIndex(function(l){return /\d{1,2}:\d{2}/.test(l)});
     if(ti>=0){var after=lines[ti].replace(/.*\d{1,2}:\d{2}\s*/,'').replace(/(누적|잔액).*/,'').trim();name=after||(lines[ti+1]&&!/누적|잔액|원$/.test(lines[ti+1])?lines[ti+1]:'')}
     if(!name){var n2=flat.match(/(?:입금|출금)\s*[\d,]+원\s*([^\s]+)/)||flat.match(/[\d,]+원\s*(?:일시불|\d+개월)?\s*([^\d\s][^\s]*)/);name=n2?n2[1]:''}
-    var clean=function(v){return v.replace(/(누적|잔액)[\s\S]*/,'').replace(/[\d*]+-[\d*\-]+/g,'').replace(/[\d,]+\s*원/g,'').replace(/(^|\s)[\d,]{2,}(?=\s|$)/g,' ').replace(/입금|출금|이체|승인|일시불|체크|\d+개월/g,'').replace(/\s+/g,' ').replace(/^[\s\-:]+/,'').trim()};
+    var clean=function(v){return v.replace(/(누적|잔액)[\s\S]*/,'').replace(/[\d*]+-[\d*\-]+/g,'').replace(/[\d,]+\s*원/g,'').replace(/\d{2,4}[\/.\-]\d{1,2}([\/.\-]\d{1,2})?/g,' ').replace(/\d{1,2}:\d{2}(:\d{2})?/g,' ').replace(/(^|\s)[\d,]{2,}(?=\s|$)/g,' ').replace(/입금|출금|이체|승인|일시불|체크|\d+개월/g,'').replace(/\s+/g,' ').replace(/^[\s\-:]+/,'').trim()};
     name=clean(name);if(!name){var tail=flat.match(/잔액\s*[\d,]+(?:\s*원)?\s*(.*)$/);if(tail)name=clean(tail[1])}name=name.slice(0,30);
     var im=flat.match(/(\d{1,2})개월/);var kind=type==='in'?'':(im&&+im[1]>1?'할부':'변동');
     var cancel=/취소/.test(flat);var cats=ctx.cats||{};
@@ -223,7 +230,8 @@ const daysIn=ym=>{const [y,m]=ym.split('-').map(Number);return new Date(y,m,0).g
 const WD='일월화수목금토';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const catList=t=>(S.cats&&Array.isArray(S.cats[t])&&S.cats[t].length?S.cats[t]:DEF_CATS[t]);
-const catNames=t=>catList(t==='in'?'in':'out').map(c=>c.name);
+const catNames=t=>{const n=catList(t==='in'?'in':'out').map(c=>c.name);if(t!=='in'&&!n.includes('카드대금'))n.push('카드대금');return n};
+const isCP=x=>x.type!=='in'&&x.cat==='카드대금';
 const subsOf=(t,n)=>((catList(t==='in'?'in':'out').find(c=>c.name===n)||{}).subs||[]);
 const guessCat=(name,type)=>guessCatWith(catList(type==='in'?'in':'out'),name,type);
 
@@ -251,7 +259,7 @@ const IC={
  baby:'<circle cx="12" cy="10" r="6"/><path d="M9.5 10h.01M14.5 10h.01M10 13c1 1 3 1 4 0M12 4c-1-1-2 0-2 1"/>',
  phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'
 };
-const ICRULES=[[/식비|식사|외식|배달|식재료/,'food'],[/카페|간식|커피|디저트/,'cafe'],[/마트|편의점|장보기/,'cart'],[/교통|차량|주유|택시|주차/,'car'],[/주거|관리비|월세|공과금/,'home'],[/통신|휴대폰|인터넷/,'phone'],[/생활|용품/,'box'],[/의료|건강|병원|약/,'med'],[/교육|학원|도서|책/,'book'],[/문화|여가|여행|영화|취미|구독/,'ticket'],[/쇼핑|뷰티|의류|미용/,'bag'],[/경조사|선물|기부/,'gift'],[/보험|세금/,'shield'],[/이체|송금/,'swap'],[/급여|월급|상여/,'pay'],[/부수입|수입/,'plus'],[/용돈/,'mail'],[/이자|배당|투자/,'pct'],[/환불|취소/,'back'],[/반려|애완|강아지|고양이/,'pet'],[/육아|아기|아이|자녀/,'baby']];
+const ICRULES=[[/카드대금/,'pay'],[/식비|식사|외식|배달|식재료/,'food'],[/카페|간식|커피|디저트/,'cafe'],[/마트|편의점|장보기/,'cart'],[/교통|차량|주유|택시|주차/,'car'],[/주거|관리비|월세|공과금/,'home'],[/통신|휴대폰|인터넷/,'phone'],[/생활|용품/,'box'],[/의료|건강|병원|약/,'med'],[/교육|학원|도서|책/,'book'],[/문화|여가|여행|영화|취미|구독/,'ticket'],[/쇼핑|뷰티|의류|미용/,'bag'],[/경조사|선물|기부/,'gift'],[/보험|세금/,'shield'],[/이체|송금/,'swap'],[/급여|월급|상여/,'pay'],[/부수입|수입/,'plus'],[/용돈/,'mail'],[/이자|배당|투자/,'pct'],[/환불|취소/,'back'],[/반려|애완|강아지|고양이/,'pet'],[/육아|아기|아이|자녀/,'baby']];
 const ICC=['#5b3df5','#b44be1','#e84a7f','#f07a3a','#d99a1e','#2fb6a3','#3d8bf5','#7a6cf0'];
 function catIcon(cat,type){const n=String(cat||'');const r=ICRULES.find(x=>x[0].test(n));const key=r?r[1]:'dots';
   const L=catNames(type==='in'?'in':'out');const i=Math.max(0,L.indexOf(n));const c=type==='in'?'#3d5bf5':ICC[i%ICC.length];
@@ -299,7 +307,7 @@ function monthBtn(){const [y,m]=S.ym.split('-');return `<button class="month" da
 function syncLabel(){if(S.local)return '이 기기에만 임시 저장';if(!S.sync)return '연결 중';const s=Math.round((Date.now()-S.sync)/60000);return s<1?'방금 동기화':s<60?s+'분 전':Math.floor(s/60)+'시간 전'}
 function stats(ym){
   const t=monthTx(ym),M=matchRec(ym);let inc=0,out=0;const k={정기:0,변동:0,할부:0},cat={};
-  for(const x of t){if(x.type==='in')inc+=+x.amount;else{out+=+x.amount;const kd=kindOf(x,M);k[kd]=(k[kd]||0)+ +x.amount;cat[x.cat||'기타']=(cat[x.cat||'기타']||0)+ +x.amount}}
+  for(const x of t){if(x.type==='in')inc+=+x.amount;else if(!isCP(x)){out+=+x.amount;const kd=kindOf(x,M);k[kd]=(k[kd]||0)+ +x.amount;cat[x.cat||'기타']=(cat[x.cat||'기타']||0)+ +x.amount}}
   return {t,inc,out,k,cat,M};
 }
 function recPlan(ym,kind,type='out'){
@@ -343,7 +351,7 @@ function analysis(st){
   `<section class="card"><h2>유형별 지출</h2>${donut}</section>`,
   `<section class="card daily"><h2>일별 변동지출 현황</h2><p style="margin:0;font-size:16px;font-weight:700">${+m}월에는 <span style="color:var(--pri)">${won(a)}</span> 썼어요</p><p class="note" style="margin:2px 0 8px">${+prev.slice(5)}월 이맘때보다 ${won(Math.abs(diff))} ${diff>=0?'더':'덜'} 썼어요</p><div class="fig" id="line"></div><p class="note" style="margin:6px 0 0"><span style="color:var(--pri)">━</span> ${+m}월 &nbsp; <span style="color:var(--sub)">━</span> ${+prev.slice(5)}월 (누적, 변동지출)</p></section>`];
 }
-function cum(ym){const n=daysIn(ym),d=new Array(n).fill(0),M=matchRec(ym);for(const t of monthTx(ym))if(t.type!=='in'&&kindOf(t,M)==='변동')d[+t.date.slice(8)-1]+= +t.amount;for(let i=1;i<n;i++)d[i]+=d[i-1];return d}
+function cum(ym){const n=daysIn(ym),d=new Array(n).fill(0),M=matchRec(ym);for(const t of monthTx(ym))if(t.type!=='in'&&!isCP(t)&&kindOf(t,M)==='변동')d[+t.date.slice(8)-1]+= +t.amount;for(let i=1;i<n;i++)d[i]+=d[i-1];return d}
 function drawLine(){
   const box=$('#line');if(!box)return;let s=box.querySelector('svg');if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');box.appendChild(s)}
   const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const cur=cum(S.ym),pv=cum(addM(S.ym,-1));const isCur=S.ym===ymOf(TODAY());const lim=isCur?+TODAY().slice(8):cur.length;
@@ -361,17 +369,17 @@ function filtered(scope){
 }
 const txOrder=(a,b)=>b.date.localeCompare(a.date)||(a.time||'99:99').localeCompare(b.time||'99:99')||(a.at||0)-(b.at||0);
 function txRow(x){const M=matchRec(ymOf(x.date)),kd=kindOf(x,M),rr=M.byTx[x.id];const sub=[assetName(x.asset)||'현금',x.inst?x.inst+'회차':'',kd&&kd!=='변동'?kd+(rr?'('+rr.name+')':''):'',Object.keys(S.members).length>1?nm(x.by):''].filter(Boolean).join(' · ');
-  return `<button class="tx" data-tx="${esc(x.id)}">${catIcon(x.cat,x.type)}<span class="m"><b>${esc(x.name||x.cat)}</b><small>${x.time?esc(x.time)+' · ':''}${esc(x.cat)}${x.sub?'›'+esc(x.sub):''}${sub?' · '+esc(sub):''}</small>${x.memo&&x.memo!=='자동 기록'?`<small>${esc(x.memo)}</small>`:''}</span><span class="amt ${x.type==='in'?'pos':'neg'}">${sgn(x.amount,x.type)}</span></button>`}
+  return `<button class="tx" data-tx="${esc(x.id)}">${catIcon(x.cat,x.type)}<span class="m"><b>${esc(x.name||x.cat)}${isCP(x)?' <span class="chip g" style="white-space:nowrap">합계 제외</span>':''}</b><small>${x.time?esc(x.time)+' · ':''}${esc(x.cat)}${x.sub?'›'+esc(x.sub):''}${sub?' · '+esc(sub):''}</small>${x.memo&&x.memo!=='자동 기록'?`<small>${esc(x.memo)}</small>`:''}</span><span class="amt ${x.type==='in'?'pos':'neg'}">${sgn(x.amount,x.type)}</span></button>`}
 function dayGroups(list){const g={};for(const x of list)(g[x.date]=g[x.date]||[]).push(x);const keys=Object.keys(g).sort().reverse();for(const k of keys)g[k].sort(txOrder);
-  return keys.map(d=>{const a=g[d],i=a.filter(x=>x.type==='in').reduce((s,x)=>s+ +x.amount,0),o=a.filter(x=>x.type!=='in').reduce((s,x)=>s+ +x.amount,0);const dt=new Date(d+'T12:00');
+  return keys.map(d=>{const a=g[d],i=a.filter(x=>x.type==='in').reduce((s,x)=>s+ +x.amount,0),o=a.filter(x=>x.type!=='in'&&!isCP(x)).reduce((s,x)=>s+ +x.amount,0);const dt=new Date(d+'T12:00');
   return `<div class="day"><div class="dayh">${+d.slice(8)}일 (${WD[dt.getDay()]}) ${d===TODAY()?'<span class="chip">오늘</span>':''}<span class="r">${i?'<span class="pos">+'+won(i)+'</span>':''}${i&&o?' &nbsp;| ':''}${o?'-'+won(o):''}</span></div>${a.map(txRow).join('')}</div>`}).join('')}
 function calendar(list,mode){
-  const [y,m]=S.ym.split('-').map(Number),first=new Date(y,m-1,1).getDay(),n=daysIn(S.ym);const by={};for(const x of list){const k=+x.date.slice(8);by[k]=by[k]||{i:0,o:0};x.type==='in'?by[k].i+= +x.amount:by[k].o+= +x.amount}
+  const [y,m]=S.ym.split('-').map(Number),first=new Date(y,m-1,1).getDay(),n=daysIn(S.ym);const by={};for(const x of list){const k=+x.date.slice(8);by[k]=by[k]||{i:0,o:0};x.type==='in'?by[k].i+= +x.amount:isCP(x)?0:by[k].o+= +x.amount}
   let h=[...WD].map((w,i)=>`<div class="h ${i==0?'su':i==6?'sa':''}">${w}</div>`).join('');const pn=daysIn(addM(S.ym,-1));
   for(let i=0;i<first;i++)h+=`<button class="o" disabled><span>${pn-first+1+i}</span></button>`;
   for(let d=1;d<=n;d++){const b=by[d],wd=(first+d-1)%7,ds=S.ym+'-'+pad(d);h+=`<button data-a="${mode}" data-d="${ds}" class="${S.selDay===ds?'sel':''}"><span class="${wd==0?'su':wd==6?'sa':''}">${d}</span>${b&&b.i?`<i class="pos">+${Math.round(b.i).toLocaleString()}</i>`:''}${b&&b.o?`<i style="color:var(--out)">-${Math.round(b.o).toLocaleString()}</i>`:''}</button>`}
   return `<div class="cal">${h}</div>`}
-function weeks(list){const [y,m]=S.ym.split('-').map(Number),n=daysIn(S.ym);const rows=[];let s=1;while(s<=n){const wd=new Date(y,m-1,s).getDay();const e=Math.min(n,s+(6-wd));const a=list.filter(x=>{const d=+x.date.slice(8);return d>=s&&d<=e});rows.push([s,e,a.filter(x=>x.type==='in').reduce((t,x)=>t+ +x.amount,0),a.filter(x=>x.type!=='in').reduce((t,x)=>t+ +x.amount,0),a.length]);s=e+1}
+function weeks(list){const [y,m]=S.ym.split('-').map(Number),n=daysIn(S.ym);const rows=[];let s=1;while(s<=n){const wd=new Date(y,m-1,s).getDay();const e=Math.min(n,s+(6-wd));const a=list.filter(x=>{const d=+x.date.slice(8);return d>=s&&d<=e});rows.push([s,e,a.filter(x=>x.type==='in').reduce((t,x)=>t+ +x.amount,0),a.filter(x=>x.type!=='in'&&!isCP(x)).reduce((t,x)=>t+ +x.amount,0),a.length]);s=e+1}
   return `<ul class="lst">${rows.map(r=>`<li><div class="row" style="padding:14px 0"><span><b>${m}.${r[0]} ~ ${m}.${r[1]}</b><br><span class="note">${r[4]}건</span></span><span class="r"><span class="pos">+${won(r[2])}</span><br>-${won(r[3])}</span></div></li>`).join('')}</ul>`}
 function ledgerBody(scope){
   const list=filtered(scope);
@@ -381,7 +389,7 @@ function ledgerBody(scope){
   <select id="ft" aria-label="구분"><option value="all">전체</option><option value="in" ${S.ft==='in'?'selected':''}>수입</option><option value="out" ${S.ft==='out'?'selected':''}>지출</option></select></div>
   <div id="lbody">${body}</div></section>`;
 }
-function sums(list){let i=0,o=0;for(const x of list)x.type==='in'?i+= +x.amount:o+= +x.amount;return [i,o]}
+function sums(list){let i=0,o=0;for(const x of list)x.type==='in'?i+= +x.amount:isCP(x)?0:o+= +x.amount;return [i,o]}
 const pcHero=(i,o,t,cls)=>{const n=ty=>t.filter(x=>x.type===ty).length;return `<div class="hero ${cls} pc-only"><div class="big b-in"><b>총 수입</b><strong>${won(i)}</strong><small>${n('in')}건</small></div><div class="big b-out"><b>총 지출</b><strong>${won(o)}</strong><small>${n('out')}건</small></div></div>`};
 function ledger(){
   const [i,o]=sums(monthTx(S.ym).filter(x=>x.by===S.me));
@@ -391,21 +399,31 @@ function ledger(){
   ${ledgerBody('me')}`;
 }
 const ATYPE={account:'계좌',cash:'현금',card:'카드',invest:'투자',loan:'대출'};
+function cardBill(a,today){if(!(+a.payDay))return null;const P=Math.min(31,+a.payDay),m=+a.cutMon||1,c=Math.max(1,Math.min(28,+a.cutDay||1));
+  const T=new Date((today||TODAY())+'T12:00');let y=T.getFullYear(),mo=T.getMonth();const pd=(yy,mm)=>new Date(yy,mm,Math.min(P,new Date(yy,mm+1,0).getDate()),12);
+  let pay=pd(y,mo);if(pay<new Date(T.getFullYear(),T.getMonth(),T.getDate(),0))pay=pd(y,mo+1);
+  const st=new Date(pay.getFullYear(),pay.getMonth()-m,c,12),en=new Date(pay.getFullYear(),pay.getMonth()-m+1,c-1,12);
+  const f=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const s0=f(st),e0=f(en);
+  const amt=S.tx.filter(t=>t.asset===a.id&&t.type!=='in'&&t.date.slice(0,10)>=s0&&t.date.slice(0,10)<=e0).reduce((s,t)=>s+ +t.amount,0)-S.tx.filter(t=>t.asset===a.id&&t.type==='in'&&t.date.slice(0,10)>=s0&&t.date.slice(0,10)<=e0).reduce((s,t)=>s+ +t.amount,0);
+  return {pay:f(pay),start:s0,end:e0,amt}}
+const md=d=>(+d.slice(5,7))+'/'+(+d.slice(8,10));
+const cutLabel=a=>{const m=+a.cutMon||1,c=+a.cutDay||1;const mn=m===2?'전전월':'전월',mn2=m===2?'전월':'당월';return c===1?`${mn} 1일~말일`:`${mn} ${c}일~${mn2} ${c-1}일`};
 function assetBal(a){
+  if(a.type==='card'&&+a.payDay){return cardBill(a).amt}
   if(a.type==='card'){return S.tx.filter(t=>t.asset===a.id&&t.date.startsWith(S.ym)&&t.type!=='in').reduce((s,t)=>s+ +t.amount,0)}
   let b=+a.base||0;for(const t of S.tx)if(t.asset===a.id&&t.date>=(a.baseDate||'0000'))b+=t.type==='in'?+t.amount:-t.amount;return a.type==='loan'?-Math.abs(+a.base||0):b;
 }
-function assetList(arr,showOwner){return arr.length?arr.map(a=>`<button class="asset" data-asset="${esc(a.id)}">${showOwner?av(a.owner,'sm'):''}<span class="m"><span>${esc(a.name)}</span><small>${ATYPE[a.type]||''}${a.type==='card'?' · '+(+S.ym.slice(5))+'월 사용액':''}${a.shared?' · 공동':''}</small></span><b class="amt">${won(assetBal(a))}</b></button>`).join(''):'<p class="note">등록된 항목이 없어요</p>'}
+function assetList(arr,showOwner){return arr.length?arr.map(a=>`<button class="asset" data-asset="${esc(a.id)}">${showOwner?av(a.owner,'sm'):''}<span class="m"><span>${esc(a.name)}</span><small>${ATYPE[a.type]||''}${a.type==='card'?(+a.payDay?(()=>{const b=cardBill(a);return ` · ${md(b.pay)} 결제 예정 (${md(b.start)}~${md(b.end)} 이용)`})():' · '+(+S.ym.slice(5))+'월 사용액'):''}${a.shared?' · 공동':''}</small></span><b class="amt">${won(assetBal(a))}</b></button>`).join(''):'<p class="note">등록된 항목이 없어요</p>'}
 function assets(){
   const g=t=>S.assets.filter(a=>t.includes(a.type));const net=S.assets.filter(a=>a.type!=='card').reduce((s,a)=>s+assetBal(a),0);const cardUse=g(['card']).reduce((s,a)=>s+assetBal(a),0);
   return `<div class="top"><h1>자산</h1><button class="pill" style="margin-left:auto" data-a="addasset">+ 자산 추가</button></div>
-  <div class="hero"><div class="big b-out"><b>순자산</b><strong>${won(net)}</strong><small>계좌·현금·투자 − 대출</small></div><div class="big b-in"><b>${+S.ym.slice(5)}월 카드 사용</b><strong>${won(cardUse)}</strong><small>카드 ${g(['card']).length}장</small></div></div>
+  <div class="hero"><div class="big b-out"><b>순자산</b><strong>${won(net)}</strong><small>계좌·현금·투자 − 대출</small></div><div class="big b-in"><b>카드 결제 예정</b><strong>${won(cardUse)}</strong><small>카드 ${g(['card']).length}장</small></div></div>
   <div class="two">${[['계좌 · 현금',['account','cash']],['카드',['card']],['투자',['invest']],['대출',['loan']]].map(([t,ty])=>`<section class="card"><h2>${t} <span class="chip">${g(ty).length}</span></h2>${assetList(g(ty),Object.keys(S.members).length>1)}</section>`).join('')}</div>
   <p class="note">계좌·현금 잔액은 기준 잔액에 그 날짜 이후 연결된 수입/지출을 더하고 빼서 자동으로 계산돼요.</p>`;
 }
 const famMembers=()=>Object.keys(S.members).sort((a,b)=>(S.members[a].joined||'').localeCompare(S.members[b].joined||''));
 function familyCard(){
-  const mems=famMembers(),t=monthTx(S.ym),inc=t.filter(x=>x.type==='in'),out=t.filter(x=>x.type!=='in'),tot=out.reduce((s,x)=>s+ +x.amount,0);
+  const mems=famMembers(),t=monthTx(S.ym),inc=t.filter(x=>x.type==='in'),out=t.filter(x=>x.type!=='in'&&!isCP(x)),tot=out.reduce((s,x)=>s+ +x.amount,0);
   return `<section class="card"><h2>공동가계부<button class="more" data-a="go-family">전체 보기 ›</button></h2>
   <div class="row"><b>수입</b><span class="chip">${inc.length}건</span><span class="r">${won(inc.reduce((s,x)=>s+ +x.amount,0))}</span></div>
   <div class="row"><b>지출</b><span class="chip">${out.length}건</span><span class="r">${won(tot)}</span></div>
@@ -423,7 +441,7 @@ function family(){
 function more(){
   const items=[['budget','예산 설정','한 달 총 예산과 변동지출 예산'],['rec','정기 수입·지출 / 할부','예정과 실제 내역을 비교해요'],['home','홈 화면 표시','정기·변동·할부지출 카드 보이기/숨기기'],['sms','문자 자동 기록','카드·은행 문자가 오면 저절로 기록돼요'],['auto','직접 가져오기','문자 붙여넣기, 카드사 엑셀/CSV 파일'],['name','내 이름','가족에게 보일 이름 바꾸기'],['cats','카테고리','대분류·소분류 추가, 수정, 삭제'],['invite','가족 초대 방법','같은 가계부를 함께 쓰는 법'],['sheet','구글 시트에서 보기','모든 데이터가 저장된 시트 열기'],['backup','데이터 백업','전체 내역을 CSV로 복사']];
   return `<div class="top"><h1>더보기</h1></div><section class="card"><ul class="lst">${items.map(i=>`<li><button class="item" data-a="m-${i[0]}"><span><b>${i[1]}</b><small>${i[2]}</small></span><span class="r">›</span></button></li>`).join('')}</ul></section>
-  <p class="note">우리집 가계부 · 내역 ${S.tx.length}건 · 자산 ${S.assets.length}개 · 정기 항목 ${S.rec.length}개</p>`;
+  <p class="note">로그인: ${esc(S.me||'알 수 없음')} (${esc(nm(S.me))})<br>우리집 가계부 · 내역 ${S.tx.length}건 · 자산 ${S.assets.length}개 · 정기 항목 ${S.rec.length}개</p>`;
 }
 function render(){
   const f=document.activeElement&&document.activeElement.id==='q';const pos=f?document.activeElement.selectionStart:0;
@@ -443,13 +461,25 @@ D.addEventListener('click',e=>{if(e.target===D)close()});
 const opt=(arr,v)=>arr.map(o=>Array.isArray(o)?`<option value="${esc(o[0])}" ${o[0]===v?'selected':''}>${esc(o[1])}</option>`:`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('');
 const assetOpts=v=>opt([['','현금·기타'],...S.assets.map(a=>[a.id,a.name])],v);
 const DOW='일월화수목금토';
+function pickPop(anchor,mode,val,onPick){document.querySelectorAll('.pop').forEach(e=>e.remove());
+  const host=anchor.parentElement;const pop=document.createElement('div');pop.className='pop';host.appendChild(pop);
+  let y=+val.slice(0,4),m=+val.slice(5,7)||1;const sel=val;
+  const draw=()=>{if(mode==='m'){pop.innerHTML=`<div class="ph"><button type="button" data-n="-1">‹</button><b>${y}년</b><button type="button" data-n="1">›</button></div><div class="pg m">${Array.from({length:12},(_,i)=>{const v=y+'-'+pad(i+1);return `<button type="button" data-v="${v}" class="${v===sel?'on':''}">${i+1}월</button>`}).join('')}</div>`}
+    else{const f=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();let h='';for(let i=0;i<f;i++)h+='<span></span>';for(let d=1;d<=n;d++){const v=y+'-'+pad(m)+'-'+pad(d);h+=`<button type="button" data-v="${v}" class="${v===sel?'on':''}${v===TODAY()?' td':''}">${d}</button>`}
+      pop.innerHTML=`<div class="ph"><button type="button" data-n="-1">‹</button><b>${y}년 ${m}월</b><button type="button" data-n="1">›</button></div><div class="pg d">${[...DOW].map(w=>`<i>${w}</i>`).join('')}${h}</div>`}};
+  draw();
+  pop.onclick=e=>{e.preventDefault();e.stopPropagation();const n=e.target.closest('[data-n]'),v=e.target.closest('[data-v]');
+    if(n){if(mode==='m')y+=+n.dataset.n;else{m+=+n.dataset.n;if(m<1){m=12;y--}if(m>12){m=1;y++}}draw()}
+    else if(v){onPick(v.dataset.v);pop.remove()}};
+  setTimeout(()=>{const off=e=>{if(!pop.contains(e.target)&&e.target!==anchor){pop.remove();document.removeEventListener('click',off,true)}};document.addEventListener('click',off,true)},0);
+}
 const ymLabel=v=>/^\d{4}-\d{2}$/.test(v||'')?v.slice(0,4)+'년도 '+v.slice(5)+'월':'월 선택';
 const dateDow=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return '날짜 선택';const t=new Date(d+'T00:00:00');return d+' '+DOW[t.getDay()]};
 function txForm(x={}){
   x={type:'out',date:S.ym===ymOf(TODAY())?TODAY():S.ym+'-01',kind:'변동',shared:true,...x};
   open(`<h3>${x.id?'내역 수정':'내역 추가'}</h3>
   <div class="seg" id="ty"><button data-v="out" aria-pressed="${x.type!=='in'}">지출</button><button data-v="in" aria-pressed="${x.type==='in'}">수입</button></div>
-  <div class="f2"><label class="f">날짜<span class="datein"><span id="t-dshow">${esc(dateDow(x.date))}</span><input id="t-date" type="date" value="${esc(x.date)}" aria-label="날짜"></span></label><label class="f">시간<input id="t-time" class="timein" inputmode="numeric" maxlength="5" placeholder="예: 14:30" value="${esc(x.time||'')}"></label></div>
+  <div class="f2"><div class="f">날짜<span class="datein"><button type="button" class="dshow" id="t-dshow">${esc(dateDow(x.date))}</button><input id="t-date" type="hidden" value="${esc(x.date)}"></span></div><label class="f">시간<input id="t-time" class="timein" inputmode="numeric" maxlength="5" placeholder="예: 14:30" value="${esc(x.time||'')}"></label></div>
   <div class="f2"><label class="f">결제수단<select id="t-asset">${assetOpts(x.asset||'')}</select></label><label class="f" id="kindw">지출 유형<select id="t-kind">${opt(['변동','정기','할부'],x.kind)}</select></label></div>
   <label class="f">내용<input id="t-name" placeholder="예: 스타벅스, 월급" value="${esc(x.name||'')}"></label>
   <label class="f">금액<input id="t-amt" inputmode="numeric" placeholder="0" value="${x.amount?Number(x.amount).toLocaleString():''}"></label>
@@ -462,7 +492,7 @@ function txForm(x={}){
     const setCats=()=>{const v=x.cat||guessCat(b.querySelector('#t-name').value,type);cat.innerHTML=opt(catNames(type).includes(v)?catNames(type):[...catNames(type),v],v);setSubs();b.querySelector('#kindw').style.visibility=type==='in'?'hidden':''};setCats();
     b.querySelector('#ty').onclick=e=>{const v=e.target.dataset.v;if(!v)return;type=v;x.cat=null;for(const k of b.querySelectorAll('#ty button'))k.setAttribute('aria-pressed',k.dataset.v===v);setCats()};
     const amt=b.querySelector('#t-amt');amt.oninput=()=>{const n=amt.value.replace(/[^\d]/g,'');amt.value=n?(+n).toLocaleString():''};
-    const di=b.querySelector('#t-date'),ds=b.querySelector('#t-dshow');di.onchange=()=>{ds.textContent=dateDow(di.value)};di.onclick=()=>{try{di.showPicker()}catch(e){}};
+    const di=b.querySelector('#t-date'),ds=b.querySelector('#t-dshow');ds.onclick=()=>pickPop(ds,'d',di.value||TODAY(),v=>{di.value=v;ds.textContent=dateDow(v)});
     const tm=b.querySelector('#t-time');tm.oninput=()=>{let n=tm.value.replace(/[^\d]/g,'').slice(0,4);tm.value=n.length>2?n.slice(0,2)+':'+n.slice(2):n};
     b.querySelector('#t-name').onchange=e=>{if(!x.id&&!x.cat){cat.value=guessCat(e.target.value,type);setSubs()}};
     b.querySelector('#t-ok').onclick=async()=>{const a=+amt.value.replace(/[^\d]/g,'');if(!a){amt.focus();toast('금액을 입력해 주세요');return}
@@ -474,14 +504,19 @@ function txForm(x={}){
 function assetForm(a={}){
   a={type:'account',shared:true,color:CC[S.assets.length%CC.length],baseDate:TODAY(),...a};
   open(`<h3>${a.id?'자산 수정':'자산 추가'}</h3><div class="f2"><label class="f">종류<select id="a-type">${opt(Object.entries(ATYPE),a.type)}</select></label><label class="f">이름<input id="a-name" value="${esc(a.name||'')}" placeholder="예: 신한 체크, 국민 월급통장"></label></div>
-  <div class="f2"><label class="f" id="a-bw">${a.type==='loan'?'대출 잔액':'기준 잔액'}<input id="a-base" inputmode="numeric" value="${a.base?Number(a.base).toLocaleString():''}"></label><label class="f">기준일<input id="a-date" type="date" value="${esc(a.baseDate)}"></label></div>
+  <div class="f2" id="a-baserow" style="display:${a.type==='card'?'none':''}"><label class="f" id="a-bw">${a.type==='loan'?'대출 잔액':'기준 잔액'}<input id="a-base" inputmode="numeric" value="${a.base?Number(a.base).toLocaleString():''}"></label><label class="f">기준일<input id="a-date" type="date" value="${esc(a.baseDate)}"></label></div>
+  <div id="a-card" style="display:${a.type==='card'?'grid':'none'};gap:12px"><div class="f2"><label class="f">결제일<select id="a-pay">${opt([['','선택 안 함'],...Array.from({length:31},(_,i)=>[String(i+1),(i+1)+'일'])],String(a.payDay||''))}</select></label>
+  <label class="f">이용기간 시작<span style="display:flex;gap:6px"><select id="a-cm" style="flex:1">${opt([['1','전월'],['2','전전월']],String(a.cutMon||'1'))}</select><select id="a-cd" style="flex:1">${opt(Array.from({length:28},(_,i)=>[String(i+1),(i+1)+'일']),String(a.cutDay||'1'))}</select></span></label></div>
+  <p class="note" id="a-cl" style="margin:-4px 0 0"></p></div>
   <label class="f">문자 인식 키워드 (선택)<input id="a-kw" value="${esc(a.kw||'')}" placeholder="예: 신한카드(1234) 또는 국민 247"></label>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="a-sh" ${a.shared?'checked':''} style="width:20px;height:20px"> 가족과 공유 (공동관리에 표시)</label>
-  <p class="note" style="margin:0">카드는 이번 달 사용액이, 계좌·현금은 기준 잔액에 이후 내역을 반영한 잔액이 보여요.</p>
+  <p class="note" style="margin:0">카드는 결제일을 넣으면 다음 결제 예정 금액이, 넣지 않으면 이번 달 사용액이 보여요. 계좌·현금은 기준 잔액에 이후 내역을 반영한 잔액이 보여요.</p>
   <div class="acts">${a.id?'<button class="btn d" id="a-del">삭제</button>':''}<button class="btn s" data-x>취소</button><button class="btn" id="a-ok">저장</button></div>`,b=>{
+    const ty=b.querySelector('#a-type'),cw=b.querySelector('#a-card'),cl=b.querySelector('#a-cl');const upd=()=>{cw.style.display=ty.value==='card'?'grid':'none';b.querySelector('#a-baserow').style.display=ty.value==='card'?'none':'';const v={payDay:b.querySelector('#a-pay').value,cutMon:b.querySelector('#a-cm').value,cutDay:b.querySelector('#a-cd').value};cl.textContent=v.payDay?`이용기간: ${cutLabel(v)} → 매월 ${v.payDay}일 결제`:'결제일을 고르면 다음 결제 예정 금액을 계산해요'};upd();
+    for(const id of ['#a-type','#a-pay','#a-cm','#a-cd'])b.querySelector(id).addEventListener('change',upd);
     const base=b.querySelector('#a-base');base.oninput=()=>{const n=base.value.replace(/[^\d-]/g,'');base.value=n&&n!=='-'?(+n).toLocaleString():n};
     b.querySelector('#a-ok').onclick=async()=>{const name=b.querySelector('#a-name').value.trim();if(!name){toast('이름을 입력해 주세요');return}
-      await save('assets',a.id||'a_'+uid(),{type:b.querySelector('#a-type').value,name,base:+base.value.replace(/[^\d-]/g,'')||0,baseDate:b.querySelector('#a-date').value,kw:b.querySelector('#a-kw').value.trim(),shared:b.querySelector('#a-sh').checked,owner:a.owner||S.me||'',color:a.color});close();toast('저장했어요')};
+      await save('assets',a.id||'a_'+uid(),{type:b.querySelector('#a-type').value,name,base:+base.value.replace(/[^\d-]/g,'')||0,baseDate:b.querySelector('#a-date').value,kw:b.querySelector('#a-kw').value.trim(),shared:b.querySelector('#a-sh').checked,owner:a.owner||S.me||'',color:a.color,payDay:ty.value==='card'?b.querySelector('#a-pay').value:'',cutMon:ty.value==='card'?b.querySelector('#a-cm').value:'',cutDay:ty.value==='card'?b.querySelector('#a-cd').value:''});close();toast('저장했어요')};
     const d=b.querySelector('#a-del');if(d)d.onclick=async()=>{if(d.dataset.c){await del('assets',a.id);close()}else{d.dataset.c=1;d.textContent='한 번 더 누르면 삭제'}};
   });
 }
@@ -503,7 +538,7 @@ function recForm(r={}){
   open(`<h3>${r.id?'정기 항목 수정':'정기 항목 추가'}</h3>
   <div class="f2"><label class="f">구분<select id="r-type">${opt([['out','지출'],['in','수입']],r.type)}</select></label><label class="f">유형<select id="r-kind">${opt(['정기','할부'],r.kind)}</select></label></div>
   <div class="f2"><label class="f">결제수단<select id="r-asset">${assetOpts(r.asset||'')}</select></label><label class="f">할부 개월 수<input id="r-mon" type="number" min="1" max="60" value="${+r.months}"></label></div>
-  <div class="f2"><label class="f">시작월<span class="datein"><span class="dshow" id="r-sshow">${esc(ymLabel(r.start))}</span><input id="r-start" type="month" value="${esc(r.start)}" aria-label="시작월"></span></label><label class="f"><span id="r-daylbl">${r.type==='in'?'입금일자':'지출일자'}</span><input id="r-day" type="number" min="1" max="31" value="${+r.day}"></label></div>
+  <div class="f2"><div class="f">시작월<span class="datein"><button type="button" class="dshow" id="r-sshow">${esc(ymLabel(r.start))}</button><input id="r-start" type="hidden" value="${esc(r.start)}"></span></div><label class="f"><span id="r-daylbl">${r.type==='in'?'입금일자':'지출일자'}</span><input id="r-day" type="number" min="1" max="31" value="${+r.day}"></label></div>
   <label class="f">이름<input id="r-name" value="${esc(r.name||'')}" placeholder="예: 관리비, 월급, 노트북 할부"></label>
   <label class="f">키워드<input id="r-kw" value="${esc(r.kw||'')}" placeholder="예: 아파트관리, 관리비"><small class="hint">실제 내역의 내용에 들어가는 말이에요. 쉼표로 여러 개 넣을 수 있어요.</small></label>
   <label class="f">금액<input id="r-amt" inputmode="numeric" value="${r.amount?Number(r.amount).toLocaleString():''}"></label>
@@ -512,7 +547,7 @@ function recForm(r={}){
     const ty=b.querySelector('#r-type'),rc=b.querySelector('#r-cat'),rs=b.querySelector('#r-sub');let sv=r.sub||'';
     const setRSub=()=>{rs.innerHTML=opt([['','없음'],...subsOf(ty.value,rc.value).map(v=>[v,v])],sv)};setRSub();rc.onchange=()=>{sv='';setRSub()};
     ty.onchange=()=>{rc.innerHTML=opt(catNames(ty.value),'');sv='';setRSub();b.querySelector('#r-daylbl').textContent=ty.value==='in'?'입금일자':'지출일자'};
-    const si=b.querySelector('#r-start'),ss=b.querySelector('#r-sshow');si.onchange=()=>{ss.textContent=ymLabel(si.value)};si.onclick=()=>{try{si.showPicker()}catch(e){}};
+    const si=b.querySelector('#r-start'),ss=b.querySelector('#r-sshow');ss.onclick=()=>pickPop(ss,'m',si.value||ymOf(TODAY()),v=>{si.value=v;ss.textContent=ymLabel(v)});
     const amt=b.querySelector('#r-amt');amt.oninput=()=>{const n=amt.value.replace(/[^\d]/g,'');amt.value=n?(+n).toLocaleString():''};
     b.querySelector('#r-back').onclick=recList;
     b.querySelector('#r-ok').onclick=async()=>{const a=+amt.value.replace(/[^\d]/g,''),name=b.querySelector('#r-name').value.trim();if(!a||!name){toast('이름과 금액을 입력해 주세요');return}
@@ -535,7 +570,7 @@ function pickMonth(e){const fromRec=D.open&&!!document.getElementById('r-m');
 }
 function shareCal(){
   let who='all';const mems=Object.keys(S.members);
-  const draw=b=>{const list=monthTx(S.ym).filter(x=>x.shared!==false&&(who==='all'||x.by===who));const i=list.filter(x=>x.type==='in').reduce((s,x)=>s+ +x.amount,0),o=list.filter(x=>x.type!=='in').reduce((s,x)=>s+ +x.amount,0);
+  const draw=b=>{const list=monthTx(S.ym).filter(x=>x.shared!==false&&(who==='all'||x.by===who));const i=list.filter(x=>x.type==='in').reduce((s,x)=>s+ +x.amount,0),o=list.filter(x=>x.type!=='in'&&!isCP(x)).reduce((s,x)=>s+ +x.amount,0);
     b.querySelector('#scb').innerHTML=`<div class="tabs">${[['all','#공동'],...mems.map(m=>[m,'#'+nm(m)])].map(t=>`<button aria-selected="${who===t[0]}" data-w="${esc(t[0])}">${esc(t[1])}</button>`).join('')}</div><div class="sum" style="margin:12px 0"><div class="row"><span class="l">총 수입</span><span class="r">${won(i)}</span></div><div class="row"><span class="l">총 지출</span><span class="r">${won(o)}</span></div></div>${calendar(list,'scday')}<div id="scd">${S.selDay&&S.selDay.startsWith(S.ym)?dayGroups(list.filter(x=>x.date===S.selDay))||'<p class="empty">이 날 내역이 없어요</p>':''}</div>`};
   open(`<div class="row"><h3 style="flex:1">공유 캘린더 · ${S.ym.replace('-','년 ')}월</h3><button class="btn s" data-x>닫기</button></div><p class="note" style="margin:0">기간 ${+S.ym.slice(5)}.1 ~ ${+S.ym.slice(5)}.${daysIn(S.ym)}</p><div id="scb"></div>`,b=>{draw(b);
     b.querySelector('#scb').addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w){who=w.dataset.w;draw(b)}const d=e.target.closest('[data-a=scday]');if(d){S.selDay=d.dataset.d;draw(b)}})});
