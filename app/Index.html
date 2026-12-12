@@ -163,6 +163,7 @@ button.dshow{text-align:left;cursor:pointer;font:inherit}
  .pc-only{display:grid}.m-only2{display:none}
  .famsum .hero{margin:0}
 }
+.tx .m small{display:block}.tx .m small.memo{margin-top:2px;color:var(--pri)}
 </style>
 </head>
 <body>
@@ -369,7 +370,7 @@ function filtered(scope){
 }
 const txOrder=(a,b)=>b.date.localeCompare(a.date)||(a.time||'99:99').localeCompare(b.time||'99:99')||(a.at||0)-(b.at||0);
 function txRow(x){const M=matchRec(ymOf(x.date)),kd=kindOf(x,M),rr=M.byTx[x.id];const sub=[assetName(x.asset)||'현금',x.inst?x.inst+'회차':'',kd&&kd!=='변동'?kd+(rr?'('+rr.name+')':''):'',Object.keys(S.members).length>1?nm(x.by):''].filter(Boolean).join(' · ');
-  return `<button class="tx" data-tx="${esc(x.id)}">${catIcon(x.cat,x.type)}<span class="m"><b>${esc(x.name||x.cat)}${isCP(x)?' <span class="chip g" style="white-space:nowrap">합계 제외</span>':''}</b><small>${x.time?esc(x.time)+' · ':''}${esc(x.cat)}${x.sub?'›'+esc(x.sub):''}${sub?' · '+esc(sub):''}</small>${x.memo&&x.memo!=='자동 기록'?`<small>${esc(x.memo)}</small>`:''}</span><span class="amt ${x.type==='in'?'pos':'neg'}">${sgn(x.amount,x.type)}</span></button>`}
+  return `<button class="tx" data-tx="${esc(x.id)}">${catIcon(x.cat,x.type)}<span class="m"><b>${esc(x.name||x.cat)}${isCP(x)?' <span class="chip g" style="white-space:nowrap">합계 제외</span>':''}</b><small>${x.time?esc(x.time)+' · ':''}${esc(x.cat)}${x.sub?'›'+esc(x.sub):''}${sub?' · '+esc(sub):''}</small>${x.memo&&x.memo!=='자동 기록'?`<small class="memo">메모 · ${esc(x.memo)}</small>`:''}</span><span class="amt ${x.type==='in'?'pos':'neg'}">${sgn(x.amount,x.type)}</span></button>`}
 function dayGroups(list){const g={};for(const x of list)(g[x.date]=g[x.date]||[]).push(x);const keys=Object.keys(g).sort().reverse();for(const k of keys)g[k].sort(txOrder);
   return keys.map(d=>{const a=g[d],i=a.filter(x=>x.type==='in').reduce((s,x)=>s+ +x.amount,0),o=a.filter(x=>x.type!=='in'&&!isCP(x)).reduce((s,x)=>s+ +x.amount,0);const dt=new Date(d+'T12:00');
   return `<div class="day"><div class="dayh">${+d.slice(8)}일 (${WD[dt.getDay()]}) ${d===TODAY()?'<span class="chip">오늘</span>':''}<span class="r">${i?'<span class="pos">+'+won(i)+'</span>':''}${i&&o?' &nbsp;| ':''}${o?'-'+won(o):''}</span></div>${a.map(txRow).join('')}</div>`}).join('')}
